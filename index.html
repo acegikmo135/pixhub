@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PixHub — Design Asset Hub for Windows</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d0d12;
+      --surface: #141420;
+      --surface2: #1c1c2e;
+      --border: rgba(255,255,255,0.07);
+      --accent: #7c6ef5;
+      --accent2: #a78bfa;
+      --accent-glow: rgba(124,110,245,0.35);
+      --text: #e8e8f0;
+      --muted: #7878a0;
+      --success: #34d399;
+      --code-bg: #0a0a14;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 48px;
+      background: rgba(13,13,18,0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-size: 20px; font-weight: 700; letter-spacing: -0.5px;
+      background: linear-gradient(135deg, var(--accent2), #c4b5fd);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .nav-links { display: flex; gap: 32px; list-style: none; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none; font-size: 14px;
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center;
+      padding: 120px 24px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% -10%, rgba(124,110,245,0.18) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 40% at 80% 80%, rgba(167,139,250,0.08) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(124,110,245,0.12);
+      border: 1px solid rgba(124,110,245,0.3);
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 12px; font-weight: 600; letter-spacing: .5px;
+      color: var(--accent2);
+      margin-bottom: 28px;
+      text-transform: uppercase;
+    }
+    .badge::before { content: '●'; font-size: 8px; color: var(--success); }
+
+    h1 {
+      font-size: clamp(42px, 7vw, 80px);
+      font-weight: 800;
+      letter-spacing: -2px;
+      line-height: 1.1;
+      background: linear-gradient(160deg, #fff 20%, var(--accent2) 80%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 20px;
+    }
+    .hero-sub {
+      font-size: clamp(16px, 2.5vw, 20px);
+      color: var(--muted);
+      max-width: 560px;
+      margin-bottom: 40px;
+    }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 13px 28px; border-radius: 10px;
+      font-size: 15px; font-weight: 600;
+      cursor: pointer; text-decoration: none;
+      transition: all .2s;
+      border: none;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 28px var(--accent-glow);
+    }
+    .btn-primary:hover {
+      background: var(--accent2);
+      box-shadow: 0 0 40px rgba(167,139,250,0.5);
+      transform: translateY(-1px);
+    }
+    .btn-ghost {
+      background: var(--surface2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.07); transform: translateY(-1px); }
+
+    /* ── WINDOW MOCKUP ── */
+    .mockup-wrap {
+      width: 100%; max-width: 900px;
+      margin: 60px auto 0;
+      position: relative;
+    }
+    .mockup-glow {
+      position: absolute; inset: -40px;
+      background: radial-gradient(ellipse at center, rgba(124,110,245,0.15), transparent 70%);
+      pointer-events: none;
+    }
+    .window {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 40px 80px rgba(0,0,0,0.6);
+    }
+    .titlebar {
+      display: flex; align-items: center; gap: 8px;
+      padding: 12px 16px;
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+    }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .dot-r { background: #ff5f57; }
+    .dot-y { background: #ffbd2e; }
+    .dot-g { background: #28c941; }
+    .titlebar-text {
+      margin-left: 8px; font-size: 13px; color: var(--muted); font-weight: 500;
+    }
+    .app-chrome {
+      display: flex; height: 400px;
+    }
+    .sidebar {
+      width: 220px; flex-shrink: 0;
+      background: #111118;
+      border-right: 1px solid var(--border);
+      padding: 16px 0;
+    }
+    .sidebar-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 16px;
+      font-size: 13px; color: var(--muted);
+      cursor: default; border-radius: 6px; margin: 2px 8px;
+      transition: all .15s;
+    }
+    .sidebar-item.active {
+      background: rgba(124,110,245,0.15);
+      color: var(--accent2);
+    }
+    .sidebar-icon { font-size: 16px; }
+    .main-content {
+      flex: 1; padding: 20px; display: flex; flex-direction: column; gap: 14px;
+      overflow: hidden;
+    }
+    .search-row {
+      display: flex; gap: 8px;
+    }
+    .fake-input {
+      flex: 1; background: var(--surface2);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 9px 14px; font-size: 13px; color: var(--muted);
+    }
+    .fake-btn {
+      background: var(--accent); color: #fff; border: none;
+      border-radius: 8px; padding: 9px 18px; font-size: 13px; font-weight: 600;
+    }
+    .grid-preview {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+      flex: 1;
+    }
+    .grid-card {
+      border-radius: 8px; overflow: hidden;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      position: relative;
+    }
+    .grid-card-inner {
+      width: 100%; height: 100%;
+      background: linear-gradient(135deg, #1e1e32, #2a1f4e);
+    }
+    .grid-card:nth-child(2) .grid-card-inner { background: linear-gradient(135deg, #1a2a1e, #1f4a2a); }
+    .grid-card:nth-child(3) .grid-card-inner { background: linear-gradient(135deg, #2a1e1a, #4a2a1f); }
+    .grid-card:nth-child(4) .grid-card-inner { background: linear-gradient(135deg, #1e1a2a, #2a1f4a); }
+    .grid-card:nth-child(5) .grid-card-inner { background: linear-gradient(135deg, #2a2a1e, #4a4a1f); }
+    .grid-card:nth-child(6) .grid-card-inner { background: linear-gradient(135deg, #1a2a2a, #1f4a4a); }
+    .grid-card:nth-child(7) .grid-card-inner { background: linear-gradient(135deg, #2a1a2a, #4a1f4a); }
+    .grid-card:nth-child(8) .grid-card-inner { background: linear-gradient(135deg, #1e2a1e, #2a4a2a); }
+
+    /* ── SECTION WRAPPER ── */
+    section { padding: 100px 24px; }
+    .container { max-width: 1100px; margin: 0 auto; }
+    .section-label {
+      font-size: 12px; font-weight: 700; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--accent2);
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 800; letter-spacing: -1px;
+      line-height: 1.15;
+      margin-bottom: 16px;
+    }
+    .section-sub { color: var(--muted); font-size: 17px; max-width: 500px; }
+
+    /* ── FEATURES ── */
+    #features { background: var(--surface); }
+    .features-header { margin-bottom: 60px; }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+    }
+    .feature-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      transition: border-color .2s, transform .2s;
+    }
+    .feature-card:hover {
+      border-color: rgba(124,110,245,0.4);
+      transform: translateY(-3px);
+    }
+    .feature-icon {
+      width: 48px; height: 48px;
+      background: rgba(124,110,245,0.12);
+      border: 1px solid rgba(124,110,245,0.2);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      margin-bottom: 18px;
+    }
+    .feature-title {
+      font-size: 17px; font-weight: 700; margin-bottom: 8px;
+    }
+    .feature-desc { font-size: 14px; color: var(--muted); line-height: 1.6; }
+    .feature-tags {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px;
+    }
+    .tag {
+      font-size: 11px; font-weight: 600;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 10px;
+      color: var(--muted);
+    }
+
+    /* ── SETUP ── */
+    #setup { background: var(--bg); }
+    .setup-layout {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 60px;
+      align-items: start;
+    }
+    .steps { display: flex; flex-direction: column; gap: 0; }
+    .step {
+      display: flex; gap: 16px;
+      position: relative;
+    }
+    .step:not(:last-child)::before {
+      content: '';
+      position: absolute; left: 18px; top: 48px; bottom: 0;
+      width: 1px; background: var(--border);
+    }
+    .step-num {
+      width: 36px; height: 36px; flex-shrink: 0;
+      background: rgba(124,110,245,0.12);
+      border: 1px solid rgba(124,110,245,0.3);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700; color: var(--accent2);
+      position: relative; z-index: 1;
+    }
+    .step-body { padding-bottom: 32px; flex: 1; }
+    .step-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+    .step-desc { font-size: 14px; color: var(--muted); }
+
+    .setup-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .setup-card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px; font-weight: 600; color: var(--muted);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .setup-card-header::before { content: '⚙️'; }
+    code, .code-block {
+      font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    }
+    .code-block {
+      background: var(--code-bg);
+      padding: 20px;
+      font-size: 13px;
+      line-height: 1.8;
+      overflow-x: auto;
+    }
+    .code-comment { color: #4a4a7a; }
+    .code-key { color: #a78bfa; }
+    .code-val { color: #34d399; }
+    .code-cmd { color: #60a5fa; }
+    .code-str { color: #f9a8d4; }
+
+    /* ── API KEYS SECTION ── */
+    #apikeys { background: var(--surface); }
+    .api-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px; margin-top: 48px;
+    }
+    .api-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+    }
+    .api-card-top {
+      display: flex; align-items: center; gap: 12px; margin-bottom: 14px;
+    }
+    .api-badge {
+      font-size: 11px; font-weight: 700; letter-spacing: .5px;
+      padding: 3px 10px; border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .api-badge.optional {
+      background: rgba(100,100,150,0.15);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .api-badge.required {
+      background: rgba(52,211,153,0.1);
+      color: var(--success);
+      border: 1px solid rgba(52,211,153,0.2);
+    }
+    .api-name { font-size: 16px; font-weight: 700; }
+    .api-desc { font-size: 13px; color: var(--muted); line-height: 1.6; }
+    .api-where {
+      margin-top: 12px;
+      font-size: 12px; color: var(--accent2);
+      font-weight: 600;
+    }
+
+    /* ── DRIBBBLE SPECIAL ── */
+    #dribbble { background: var(--bg); }
+    .dribbble-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 40px;
+      max-width: 720px;
+      margin: 48px auto 0;
+    }
+    .dribbble-steps { display: flex; flex-direction: column; gap: 20px; margin-top: 28px; }
+    .d-step {
+      display: flex; gap: 14px; align-items: flex-start;
+    }
+    .d-num {
+      flex-shrink: 0;
+      width: 28px; height: 28px;
+      background: rgba(234,76,137,0.15);
+      border: 1px solid rgba(234,76,137,0.3);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; color: #f472b6;
+    }
+    .d-text { font-size: 14px; color: var(--muted); line-height: 1.6; }
+    .d-text strong { color: var(--text); }
+    .note-box {
+      background: rgba(234,179,8,0.07);
+      border: 1px solid rgba(234,179,8,0.2);
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-size: 13px; color: #fbbf24;
+      margin-top: 24px;
+      line-height: 1.6;
+    }
+    .note-box::before { content: '⚠ '; font-weight: 700; }
+
+    /* ── REQUIREMENTS ── */
+    #requirements { background: var(--surface); }
+    .req-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px; margin-top: 48px;
+    }
+    .req-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex; align-items: center; gap: 14px;
+    }
+    .req-icon { font-size: 24px; }
+    .req-label { font-size: 13px; font-weight: 600; }
+    .req-val { font-size: 12px; color: var(--muted); }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 40px 48px;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 16px;
+    }
+    .footer-brand { font-size: 16px; font-weight: 700; color: var(--accent2); }
+    .footer-note { font-size: 13px; color: var(--muted); }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .hero > * { animation: fadeUp .6s ease both; }
+    .hero > *:nth-child(1) { animation-delay: .05s; }
+    .hero > *:nth-child(2) { animation-delay: .15s; }
+    .hero > *:nth-child(3) { animation-delay: .25s; }
+    .hero > *:nth-child(4) { animation-delay: .35s; }
+    .hero > *:nth-child(5) { animation-delay: .5s; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      nav { padding: 14px 20px; }
+      .nav-links { display: none; }
+      section { padding: 70px 20px; }
+      .setup-layout { grid-template-columns: 1fr; gap: 40px; }
+      .app-chrome { height: 280px; }
+      .sidebar { width: 160px; }
+      .grid-preview { grid-template-columns: repeat(3, 1fr); }
+      footer { padding: 28px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">PixHub</div>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#setup">Setup</a></li>
+    <li><a href="#apikeys">API Keys</a></li>
+    <li><a href="#dribbble">Dribbble</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="badge">Windows Desktop App</div>
+  <h1>Your Design Asset<br>Hub for Windows</h1>
+  <p class="hero-sub">
+    Search Pinterest, Unsplash &amp; Dribbble. Remove backgrounds with AI.
+    Download, crop and manage design assets — all from one native app.
+  </p>
+  <div class="hero-actions">
+    <a href="PixHubApp/dist/PixHub_Setup.exe" download="PixHub_Setup.exe" class="btn btn-primary">⬇ Download PixHub</a>
+    <a href="#setup" class="btn btn-ghost">Setup Guide</a>
+  </div>
+
+  <!-- Window mockup -->
+  <div class="mockup-wrap">
+    <div class="mockup-glow"></div>
+    <div class="window">
+      <div class="titlebar">
+        <div class="dot dot-r"></div>
+        <div class="dot dot-y"></div>
+        <div class="dot dot-g"></div>
+        <span class="titlebar-text">PixHub — Image Search</span>
+      </div>
+      <div class="app-chrome">
+        <div class="sidebar">
+          <div class="sidebar-item active">
+            <span class="sidebar-icon">🔍</span> Image Search
+          </div>
+          <div class="sidebar-item">
+            <span class="sidebar-icon">🎨</span> UI/UX Search
+          </div>
+          <div class="sidebar-item">
+            <span class="sidebar-icon">✂️</span> BG Remover
+          </div>
+          <div class="sidebar-item">
+            <span class="sidebar-icon">🕓</span> History
+          </div>
+          <div class="sidebar-item">
+            <span class="sidebar-icon">⚙️</span> Settings
+          </div>
+        </div>
+        <div class="main-content">
+          <div class="search-row">
+            <div class="fake-input">Search Pinterest for design assets...</div>
+            <div class="fake-btn">Search</div>
+          </div>
+          <div class="grid-preview">
+            <div class="grid-card"><div class="grid-card-inner"></div></div>
+            <div class="grid-card"><div class="grid-card-inner"></div></div>
+            <div class="grid-card"><div class="grid-card-inner"></div></div>
+            <div class="grid-card"><div class="grid-card-inner"></div></div>
+            <div class="grid-card"><div class="grid-card-inner"></div></div>
+            <div class="grid-card"><div class="grid-card-inner"></div></div>
+            <div class="grid-card"><div class="grid-card-inner"></div></div>
+            <div class="grid-card"><div class="grid-card-inner"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="container">
+    <div class="features-header">
+      <div class="section-label">Features</div>
+      <h2 class="section-title">Everything a designer needs</h2>
+      <p class="section-sub">Four powerful tools in one app. No browser tabs, no fuss.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🔍</div>
+        <div class="feature-title">Image Search</div>
+        <div class="feature-desc">
+          Search Pinterest or Unsplash for high-quality design assets and photos. AI query optimization via Gemini finds better results automatically.
+        </div>
+        <div class="feature-tags">
+          <span class="tag">Pinterest</span>
+          <span class="tag">Unsplash</span>
+          <span class="tag">Up to 1000 images</span>
+          <span class="tag">Bulk ZIP</span>
+        </div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🎨</div>
+        <div class="feature-title">UI/UX Search</div>
+        <div class="feature-desc">
+          Browse Dribbble for UI design inspiration. Find app designs, dashboards, landing pages and more — then download in seconds.
+        </div>
+        <div class="feature-tags">
+          <span class="tag">Dribbble</span>
+          <span class="tag">Up to 50 shots</span>
+          <span class="tag">JPG / PNG / SVG</span>
+          <span class="tag">Bulk ZIP</span>
+        </div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">✂️</div>
+        <div class="feature-title">BG Remover</div>
+        <div class="feature-desc">
+          Remove backgrounds from any image using the BiRefNet AI model. Drag &amp; drop your image and get a clean PNG — locally, no API cost.
+        </div>
+        <div class="feature-tags">
+          <span class="tag">BiRefNet AI</span>
+          <span class="tag">Lite &amp; Normal</span>
+          <span class="tag">Drag &amp; Drop</span>
+          <span class="tag">Runs locally</span>
+        </div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⬇️</div>
+        <div class="feature-title">Smart Download</div>
+        <div class="feature-desc">
+          Crop before saving, choose JPG / PNG / SVG format, or batch-download everything as a ZIP. Live progress toast keeps you informed.
+        </div>
+        <div class="feature-tags">
+          <span class="tag">Crop &amp; Save</span>
+          <span class="tag">Multi-format</span>
+          <span class="tag">Auto-save path</span>
+          <span class="tag">History</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SETUP -->
+<section id="setup">
+  <div class="container">
+    <div class="section-label">Setup Guide</div>
+    <h2 class="section-title">Install and go</h2>
+    <p class="section-sub" style="margin-bottom:60px">An installer handles the app. You just need Python + one script to install the backend packages — then PixHub runs everything automatically.</p>
+
+    <div class="setup-layout">
+      <!-- Steps -->
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <div class="step-title">Install Python 3.11</div>
+            <div class="step-desc">Run <code>python-3.11.9-amd64.exe</code> (bundled in the download). Check <strong>"Add Python to PATH"</strong> before clicking Install.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <div class="step-title">Install backend packages</div>
+            <div class="step-desc">Double-click <code>setup_packages.bat</code>. It installs FastAPI, PyTorch and everything else automatically (~200 MB, one-time).</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <div class="step-title">Run <code>PixHub_Setup.exe</code></div>
+            <div class="step-desc">Install the app. PixHub starts its Python backend automatically in the background every time you open it — no terminal needed.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <div class="step-title">First launch</div>
+            <div class="step-desc">On first run a splash screen appears while the BiRefNet Lite AI model downloads (~100 MB). This happens once and then it's instant.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">5</div>
+          <div class="step-body">
+            <div class="step-title">Add API keys in Settings <span style="color:var(--muted);font-weight:400">(optional)</span></div>
+            <div class="step-desc">Open Settings and paste your Gemini and/or Unsplash keys. Keys are stored in the Windows Credential Vault — never plain text on disk.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Info panel -->
+      <div>
+        <div class="setup-card">
+          <div class="setup-card-header">What's in the download</div>
+          <div class="code-block">
+<span class="code-comment"># Run these in order (one-time setup)</span>
+
+<span class="code-str">python-3.11.9-amd64.exe</span>   <span class="code-comment">← Python runtime</span>
+<span class="code-str">setup_packages.bat</span>         <span class="code-comment">← Backend dependencies</span>
+<span class="code-str">PixHub_Setup.exe</span>           <span class="code-comment">← App installer</span>
+
+<span class="code-comment"># After install, PixHub handles everything:</span>
+<span class="code-comment">#  • Starts backend.exe on launch</span>
+<span class="code-comment">#  • Downloads AI model on first run</span>
+<span class="code-comment">#  • Kills backend when app closes</span>
+          </div>
+        </div>
+
+        <div class="setup-card" style="margin-top:16px">
+          <div class="setup-card-header">Optional: .env for Dribbble</div>
+          <div class="code-block">
+<span class="code-comment"># Only needed for the UI/UX Search tab</span>
+<span class="code-comment"># Place .env in the backend folder</span>
+
+<span class="code-key">DRIBBBLE_CLIENT_ID</span>=<span class="code-val">your_client_id</span>
+<span class="code-key">DRIBBBLE_CLIENT_SECRET</span>=<span class="code-val">your_client_secret</span>
+<span class="code-key">DRIBBBLE_AUTH_CODE</span>=<span class="code-val">paste_auth_code_here</span>
+
+<span class="code-comment"># Gemini & Unsplash keys go in Settings UI</span>
+<span class="code-comment"># (no .env needed for those)</span>
+          </div>
+        </div>
+
+        <div style="margin-top:16px; background:rgba(52,211,153,0.07); border:1px solid rgba(52,211,153,0.2); border-radius:12px; padding:16px 18px; font-size:13px; color:#6ee7b7; line-height:1.6;">
+          <strong style="color:var(--success)">No terminal required.</strong> The backend runs silently in the background. Just open PixHub like any normal Windows app.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- API KEYS -->
+<section id="apikeys">
+  <div class="container">
+    <div class="section-label">API Keys</div>
+    <h2 class="section-title">What keys do you need?</h2>
+    <p class="section-sub">Most features work without any keys. Add them progressively as you need more.</p>
+    <div class="api-grid">
+      <div class="api-card">
+        <div class="api-card-top">
+          <span class="api-badge optional">Optional</span>
+          <span class="api-name">Gemini API Key</span>
+        </div>
+        <div class="api-desc">
+          Powers AI query optimization. When enabled, your search term is rewritten to find more relevant design assets on Pinterest and Dribbble.
+        </div>
+        <div class="api-where">Google AI Studio → aistudio.google.com</div>
+      </div>
+      <div class="api-card">
+        <div class="api-card-top">
+          <span class="api-badge optional">Optional</span>
+          <span class="api-name">Unsplash Access Key</span>
+        </div>
+        <div class="api-desc">
+          Unlocks the Unsplash source on the Image Search tab. Gives access to millions of high-quality stock photos (max 30 per search).
+        </div>
+        <div class="api-where">Unsplash Developers → unsplash.com/developers</div>
+      </div>
+      <div class="api-card">
+        <div class="api-card-top">
+          <span class="api-badge required">For UI/UX Search</span>
+          <span class="api-name">Dribbble OAuth</span>
+        </div>
+        <div class="api-desc">
+          Required for the UI/UX Search tab. Uses OAuth authorization code flow — no paid plan needed. See the Dribbble setup guide below.
+        </div>
+        <div class="api-where">Dribbble Developer → dribbble.com/account/applications</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DRIBBBLE GUIDE -->
+<section id="dribbble">
+  <div class="container">
+    <div class="section-label" style="text-align:center">Dribbble Setup</div>
+    <h2 class="section-title" style="text-align:center">Authorizing Dribbble access</h2>
+    <p class="section-sub" style="text-align:center;margin:0 auto">Dribbble removed the "Generate Token" button for new apps. Use this quick OAuth flow instead.</p>
+
+    <div class="dribbble-card">
+      <div style="font-size:15px;font-weight:600;margin-bottom:4px">One-time setup — takes about 60 seconds</div>
+      <div style="font-size:13px;color:var(--muted)">You only need to do this once. The backend automatically exchanges the code for a permanent token.</div>
+
+      <div class="dribbble-steps">
+        <div class="d-step">
+          <div class="d-num">1</div>
+          <div class="d-text">
+            Go to <strong>dribbble.com/account/applications</strong> → <strong>New Application</strong>. Set the Callback URL to <code>http://localhost</code>.
+          </div>
+        </div>
+        <div class="d-step">
+          <div class="d-num">2</div>
+          <div class="d-text">
+            Copy your <strong>Client ID</strong> and <strong>Client Secret</strong> into the <code>.env</code> file.
+          </div>
+        </div>
+        <div class="d-step">
+          <div class="d-num">3</div>
+          <div class="d-text">
+            Open this URL in your browser while logged into Dribbble:<br>
+            <code style="color:var(--accent2);font-size:12px;word-break:break-all">
+              https://dribbble.com/oauth/authorize?client_id=YOUR_ID&amp;redirect_uri=http://localhost&amp;scope=public
+            </code>
+          </div>
+        </div>
+        <div class="d-step">
+          <div class="d-num">4</div>
+          <div class="d-text">
+            Click <strong>Authorize</strong>. You'll land on a "can't be reached" page — that's normal. Look at the URL bar:
+            <code style="color:var(--success)">http://localhost/?code=ABC123...</code>
+          </div>
+        </div>
+        <div class="d-step">
+          <div class="d-num">5</div>
+          <div class="d-text">
+            Copy everything after <code>code=</code> and paste it as <code>DRIBBBLE_AUTH_CODE</code> in your <code>.env</code> file. Done!
+          </div>
+        </div>
+      </div>
+
+      <div class="note-box">
+        The official Dribbble API only returns your own shots. For searching other designers' work, PixHub's Image Search tab uses AI-optimized Pinterest queries which gives much better coverage of the entire design community.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REQUIREMENTS -->
+<section id="requirements">
+  <div class="container">
+    <div class="section-label">Requirements</div>
+    <h2 class="section-title">What you need to run PixHub</h2>
+    <div class="req-grid">
+      <div class="req-item">
+        <div class="req-icon">🪟</div>
+        <div>
+          <div class="req-label">Windows 10 / 11</div>
+          <div class="req-val">x64 only</div>
+        </div>
+      </div>
+      <div class="req-item">
+        <div class="req-icon">🐍</div>
+        <div>
+          <div class="req-label">Python 3.11</div>
+          <div class="req-val">Bundled installer included</div>
+        </div>
+      </div>
+      <div class="req-item">
+        <div class="req-icon">📦</div>
+        <div>
+          <div class="req-label">.NET 9 Runtime</div>
+          <div class="req-val">Bundled inside the app</div>
+        </div>
+      </div>
+      <div class="req-item">
+        <div class="req-icon">💾</div>
+        <div>
+          <div class="req-label">~500 MB disk</div>
+          <div class="req-val">App + PyTorch + AI model</div>
+        </div>
+      </div>
+      <div class="req-item">
+        <div class="req-icon">🌐</div>
+        <div>
+          <div class="req-label">Internet</div>
+          <div class="req-val">For search &amp; first-run model download</div>
+        </div>
+      </div>
+      <div class="req-item">
+        <div class="req-icon">✅</div>
+        <div>
+          <div class="req-label">No terminal ever</div>
+          <div class="req-val">Backend starts automatically</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">PixHub</div>
+  <div class="footer-note">Built with WinUI 3 · .NET 9 · Python FastAPI</div>
+</footer>
+
+<script>
+  // Smooth active nav highlight on scroll
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        navLinks.forEach(a => {
+          a.style.color = a.getAttribute('href') === '#' + e.target.id
+            ? 'var(--text)' : '';
+        });
+      }
+    });
+  }, { threshold: 0.4 });
+
+  sections.forEach(s => obs.observe(s));
+
+  // Fade-in on scroll for cards
+  const cards = document.querySelectorAll('.feature-card, .api-card, .req-item, .d-step');
+  const cardObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.15 });
+
+  cards.forEach(c => {
+    c.style.opacity = '0';
+    c.style.transform = 'translateY(20px)';
+    c.style.transition = 'opacity .5s ease, transform .5s ease';
+    cardObs.observe(c);
+  });
+</script>
+</body>
+</html>
